@@ -80,6 +80,20 @@
     .chip.active { color: #fff; background: var(--blue); border-color: var(--blue); }
     .chip .count { opacity: 0.7; margin-left: 0.25rem; font-size: 0.72rem; }
 
+    /* ── RECHERCHE ── */
+    .search { flex: 1 1 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; transition: border-color 0.18s, background 0.18s; }
+    .search:focus-within { border-color: rgba(45,45,255,0.6); background: rgba(45,45,255,0.07); }
+    .search svg { flex-shrink: 0; color: var(--muted); }
+    .search input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; }
+    .search input::placeholder { color: var(--muted); }
+    .search input::-webkit-search-cancel-button { display: none; }
+    .search-count { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+    .search-clear { display: none; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.15rem; line-height: 1; padding: 0 0.15rem; }
+    .search-clear:hover { color: var(--text); }
+    .search.has-value .search-clear { display: block; }
+    .search-empty { display: none; text-align: center; color: var(--muted); font-size: 0.92rem; padding: 1rem 1rem 4rem; }
+    .search-empty strong { color: var(--text); font-weight: 500; }
+
 
     /* ── BADGES DE NIVEAU ── */
     .lvl {
@@ -246,6 +260,12 @@
 
     <!-- Filtres -->
     <div class="toolbar">
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="search" id="project-search" placeholder="Rechercher une réalisation : VLAN, Active Directory, Zabbix…" autocomplete="off" aria-label="Rechercher une réalisation" />
+        <span class="search-count" id="search-count" aria-live="polite"></span>
+        <button type="button" class="search-clear" aria-label="Effacer la recherche">×</button>
+      </div>
       <div class="filter-group" id="level-filters">
         <span class="filter-label">Niveau</span>
         <button class="chip active" data-filter="all">Tous<span class="count"></span></button>
@@ -265,6 +285,8 @@
         <a class="chip" href="#presentations">Présentations</a>
       </div>
     </div>
+    <div id="results-top" aria-hidden="true"></div>
+    <p class="search-empty" id="search-empty">Aucune réalisation ne correspond à « <strong></strong> ». Essayez un autre mot-clé.</p>
 
     <!-- ═══════════════ DOMAINE 1 : RÉSEAUX ═══════════════ -->
     <section class="domain" id="reseaux">
@@ -785,30 +807,64 @@
     }, { threshold: 0.05 });
     document.querySelectorAll('.domain').forEach(el => obs.observe(el));
 
-    /* ── Filtre par niveau ── */
-    const cards = document.querySelectorAll('.proc-card[data-level]');
+    /* ── Filtres : niveau + recherche ── */
+    const cards = [...document.querySelectorAll('.proc-card[data-level]')];
     const chips = document.querySelectorAll('#level-filters .chip');
-    function updateEmptyStates() {
-      document.querySelectorAll('.domain').forEach(d => {
-        const visible = d.querySelectorAll('.proc-card[data-level]:not(.is-hidden)').length;
-        d.querySelector('.domain-empty').style.display = visible ? 'none' : 'block';
-      });
-    }
-    updateEmptyStates();
+    const domains = [...document.querySelectorAll('.domain')];
+    const search = document.getElementById('project-search');
+    const searchBox = search.closest('.search');
+    const searchCount = document.getElementById('search-count');
+    const searchEmpty = document.getElementById('search-empty');
     // Un TP (ou une présentation) est toute carte placée dans la section #tp (ou #presentations)
     const sectionOf = { tp: 'tp', pres: 'presentations' };
     const matches = (card, f) => f === 'all' || (sectionOf[f] ? !!card.closest('#' + sectionOf[f]) : card.dataset.level === f);
+    // Texte cherché : contenu de la carte, texte de l'image et nom du domaine, sans accents ni majuscules
+    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    cards.forEach(card => {
+      const domain = card.closest('.domain')?.querySelector('.sec-heading')?.textContent || '';
+      card.dataset.search = norm([card.textContent, card.querySelector('img')?.alt || '', domain].join(' '));
+    });
+    let level = 'all';
+    function applyFilters() {
+      const query = search.value.trim();
+      const terms = norm(query).split(/\s+/).filter(Boolean);
+      cards.forEach(card => {
+        const ok = matches(card, level) && terms.every(t => card.dataset.search.includes(t));
+        card.classList.toggle('is-hidden', !ok);
+      });
+      let total = 0;
+      domains.forEach(d => {
+        const visible = d.querySelectorAll('.proc-card[data-level]:not(.is-hidden)').length;
+        total += visible;
+        // Filtre TP ou Présentations : seule sa section reste. Pendant une recherche : on masque les sections sans résultat
+        d.classList.toggle('is-hidden', (!!sectionOf[level] && d.id !== sectionOf[level]) || (terms.length > 0 && !visible));
+        d.querySelector('.domain-empty').style.display = visible ? 'none' : 'block';
+      });
+      searchBox.classList.toggle('has-value', query.length > 0);
+      searchCount.textContent = terms.length ? `${total} résultat${total > 1 ? 's' : ''}` : '';
+      searchEmpty.querySelector('strong').textContent = query;
+      searchEmpty.style.display = terms.length && !total ? 'block' : 'none';
+    }
     chips.forEach(chip => {
       const f = chip.dataset.filter;
-      chip.querySelector('.count').textContent = [...cards].filter(c => matches(c, f)).length;
+      chip.querySelector('.count').textContent = cards.filter(c => matches(c, f)).length;
       chip.addEventListener('click', () => {
+        level = f;
         chips.forEach(c => c.classList.toggle('active', c === chip));
-        cards.forEach(card => card.classList.toggle('is-hidden', !matches(card, f)));
-        // Filtre TP ou Présentations : on masque les autres sections pour que la sienne remonte sous les filtres
-        document.querySelectorAll('.domain').forEach(d => d.classList.toggle('is-hidden', !!sectionOf[f] && d.id !== sectionOf[f]));
-        updateEmptyStates();
+        applyFilters();
       });
     });
+    // Pendant la saisie, on garde les résultats juste sous la barre de recherche
+    const resultsAnchor = document.getElementById('results-top');
+    const resultsTop = () => resultsAnchor.getBoundingClientRect().top + window.scrollY - 180;
+    search.addEventListener('input', () => {
+      applyFilters();
+      if (window.scrollY > resultsTop()) window.scrollTo({ top: resultsTop() });
+    });
+    const clearSearch = () => { search.value = ''; applyFilters(); };
+    search.addEventListener('keydown', e => { if (e.key === 'Escape') clearSearch(); });
+    searchBox.querySelector('.search-clear').addEventListener('click', () => { clearSearch(); search.focus(); });
+    applyFilters();
 
     function FluidBg(id, opts={}) {
       const canvas = document.getElementById(id);

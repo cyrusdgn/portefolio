@@ -10,7 +10,7 @@
 ══════════════════════════════════════════════ */
 (function Viewer() {
   const PDF = /\.pdf$/i;
-  const IMAGE = /\.(jpe?g|png|webp|avif|gif)$/i;
+  const IMAGE = /\.(jpe?g|jfif|png|webp|avif|gif)$/i;
   // Navigateur de bureau capable d'afficher un PDF dans la page
   const canEmbedPdf = () => navigator.pdfViewerEnabled !== false
     && window.matchMedia('(min-width: 768px) and (hover: hover)').matches;
@@ -44,6 +44,7 @@
       color: #d6d6e6; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14);
       transition: background 0.18s, border-color 0.18s, color 0.18s; }
     .pdfv-btn:hover { color: #fff; background: rgba(45,45,255,0.18); border-color: rgba(45,45,255,0.45); }
+    .pdfv-btn[hidden] { display: none; }
     .pdfv-btn.is-primary { color: #fff; background: #2d2dff; border-color: #2d2dff; }
     .pdfv-btn.is-primary:hover { background: #4f4fff; border-color: #4f4fff; }
     .pdfv-close { width: 36px; height: 36px; margin-left: 0.15rem; display: flex; align-items: center; justify-content: center;
@@ -92,6 +93,7 @@
       </span>
       <h2 class="pdfv-title" id="pdfv-title"></h2>
       <div class="pdfv-actions">
+        <a class="pdfv-btn" data-pdfv="extra" hidden>${svg('<path d="M5 12h14M13 6l6 6-6 6"/>')}<span></span></a>
         <a class="pdfv-btn" data-pdfv="download" download>${svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}<span>Télécharger</span></a>
         <a class="pdfv-btn is-primary" data-pdfv="tab" target="_blank" rel="noopener noreferrer">${svg('<path d="M14 4h6v6M20 4L10 14M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>')}<span>Ouvrir dans un onglet</span></a>
         <button class="pdfv-close" type="button" aria-label="Fermer">${svg('<path d="M18 6L6 18M6 6l12 12"/>')}</button>
@@ -108,6 +110,7 @@
   const titleEl = dialog.querySelector('.pdfv-title');
   const downloadBtn = dialog.querySelector('[data-pdfv="download"]');
   const tabBtn = dialog.querySelector('[data-pdfv="tab"]');
+  const extraBtn = dialog.querySelector('[data-pdfv="extra"]');
   const closeBtn = dialog.querySelector('.pdfv-close');
   const body = dialog.querySelector('.pdfv-body');
   const frame = dialog.querySelector('.pdfv-frame');
@@ -145,10 +148,17 @@
     return file.replace(/^Procedure\b/, 'Procédure');
   }
 
-  function open(url, title, type) {
+  function open(url, title, type, extra) {
     lastFocus = document.activeElement;
     dialog.dataset.type = type;
     titleEl.textContent = title;
+    // Bouton facultatif vers une page liée (data-viewer-link et data-viewer-link-label sur le lien cliqué)
+    extraBtn.hidden = !extra;
+    if (extra) {
+      extraBtn.href = extra.href;
+      extraBtn.querySelector('span').textContent = extra.label;
+      extraBtn.setAttribute('aria-label', extra.label);
+    }
     downloadBtn.href = url;
     downloadBtn.setAttribute('download', decodeURIComponent(new URL(url).pathname.split('/').pop()));
     tabBtn.href = url;
@@ -202,6 +212,9 @@
     const type = PDF.test(url.pathname) ? 'pdf' : IMAGE.test(url.pathname) ? 'image' : null;
     if (!type || (type === 'pdf' && !canEmbedPdf())) return;
     e.preventDefault();
-    open(url.href, titleFor(link, url), type);
+    const extra = link.dataset.viewerLink
+      ? { href: link.dataset.viewerLink, label: link.dataset.viewerLinkLabel || 'Voir le projet' }
+      : null;
+    open(url.href, titleFor(link, url), type, extra);
   });
 })();

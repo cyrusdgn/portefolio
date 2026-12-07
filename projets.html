@@ -367,7 +367,7 @@
           </div>
         </a>
 
-        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20pfSense%20Proxmox.pdf" target="_blank" rel="noopener noreferrer">
+        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20pfSense%20Proxmox.pdf?v=2" target="_blank" rel="noopener noreferrer">
           <div class="proc-img">
             <img src="Images/pfsense%20proc%C3%A9dure.png" alt="pfSense virtualisé sur Proxmox VE" style="object-fit:contain; background:#1b1b1b; padding:1.6rem 0.4rem 0.3rem; box-sizing:border-box;" />
             <span class="lvl lvl-bach">Bachelor</span>
@@ -378,8 +378,8 @@
           </div>
           <div class="proc-info">
             <span class="ctx">Projet Bachelor · IFC</span>
-            <div class="proc-title">Installation d'un routeur pfSense sur Proxmox VE</div>
-            <div class="proc-desc">Pare-feu et routeur pfSense CE en VM : installation sur ZFS, interfaces WAN et LAN, adressage IP et sécurisation de l'accès web.</div>
+            <div class="proc-title">Installation et configuration d'un pare-feu pfSense</div>
+            <div class="proc-desc">Pare-feu et routeur pfSense en VM Proxmox : interfaces WAN et LAN, DHCP, mise à jour, administration en HTTPS et redirections de ports vers les serveurs du LAN.</div>
           </div>
         </a>
 
@@ -396,7 +396,7 @@
         <div>
           <p class="sec-label">Domaine 02</p>
           <h2 class="sec-heading">Systèmes &amp; services</h2>
-          <p class="domain-prog">Serveurs et services de l'infrastructure : annuaire, messagerie, déploiement, téléphonie et virtualisation.</p>
+          <p class="domain-prog">Serveurs et services de l'infrastructure : annuaire, messagerie, déploiement, téléphonie, virtualisation et sauvegarde.</p>
         </div>
       </div>
 
@@ -514,6 +514,54 @@
           </div>
         </a>
 
+        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20Proxmox%20Imbrique.pdf" target="_blank" rel="noopener noreferrer">
+          <div class="proc-img">
+            <img src="Images/proxmox%20imbrique%20proc%C3%A9dure.png" alt="Proxmox VE imbriqué dans une VM" style="object-fit:contain; background:#1b1b1b; padding:1.6rem 0.4rem 0.3rem; box-sizing:border-box;" />
+            <span class="lvl lvl-bach">Bachelor</span>
+            <div class="proc-img-overlay">
+              <svg width="16" height="16" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Ouvrir le PDF
+            </div>
+          </div>
+          <div class="proc-info">
+            <span class="ctx">Projet Bachelor · IFC</span>
+            <div class="proc-title">Installation d'un Proxmox VE imbriqué</div>
+            <div class="proc-desc">Hyperviseur Proxmox VE installé dans une VM grâce à la virtualisation imbriquée : processeur de type host, adresse fixe et dépôts sans abonnement.</div>
+          </div>
+        </a>
+
+        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20Cluster%20Proxmox.pdf" target="_blank" rel="noopener noreferrer">
+          <div class="proc-img">
+            <img src="Images/cluster%20proxmox%20proc%C3%A9dure.png" alt="Cluster Proxmox VE à deux nœuds" style="object-fit:contain; background:#1b1b1b; padding:1.6rem 0.4rem 0.3rem; box-sizing:border-box;" />
+            <span class="lvl lvl-bach">Bachelor</span>
+            <div class="proc-img-overlay">
+              <svg width="16" height="16" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Ouvrir le PDF
+            </div>
+          </div>
+          <div class="proc-info">
+            <span class="ctx">Projet Bachelor · IFC</span>
+            <div class="proc-title">Création d'un cluster Proxmox VE</div>
+            <div class="proc-desc">Deux nœuds Proxmox VE réunis en cluster (Corosync) : une seule interface d'administration, une configuration partagée et des VM migrables d'un nœud à l'autre.</div>
+          </div>
+        </a>
+
+        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20Proxmox%20Backup%20Server.pdf" target="_blank" rel="noopener noreferrer">
+          <div class="proc-img">
+            <img src="Images/proxmox%20backup%20server%20proc%C3%A9dure.png" alt="Proxmox Backup Server" style="object-fit:contain; background:#1b1b1b; padding:1.6rem 0.4rem 0.3rem; box-sizing:border-box;" />
+            <span class="lvl lvl-bach">Bachelor</span>
+            <div class="proc-img-overlay">
+              <svg width="16" height="16" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Ouvrir le PDF
+            </div>
+          </div>
+          <div class="proc-info">
+            <span class="ctx">Projet Bachelor · IFC</span>
+            <div class="proc-title">Installation de Proxmox Backup Server</div>
+            <div class="proc-desc">Serveur de sauvegarde avec système en miroir ZFS et disque de données dédié, compte de sauvegarde et raccordement au cluster Proxmox VE.</div>
+          </div>
+        </a>
+
 
       </div>
       <p class="domain-empty">Aucune réalisation pour ce niveau dans ce domaine.</p>
@@ -547,6 +595,22 @@
             <span class="ctx">Projet Bachelor · IFC</span>
             <div class="proc-title">Mise en place d'un flux RSS de veille CVE</div>
             <div class="proc-desc">Page de veille sous IIS/ASP qui agrège le catalogue CISA des failles exploitées : tableau de bord filtrable et flux RSS.</div>
+          </div>
+        </a>
+
+        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20Kali%20Linux.pdf" target="_blank" rel="noopener noreferrer">
+          <div class="proc-img">
+            <img src="Images/kali%20linux%20proc%C3%A9dure.png" alt="Kali Linux" style="object-fit:contain; background:#0e1726; padding:1.6rem 0.4rem 0.3rem; box-sizing:border-box;" />
+            <span class="lvl lvl-bach">Bachelor</span>
+            <div class="proc-img-overlay">
+              <svg width="16" height="16" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Ouvrir le PDF
+            </div>
+          </div>
+          <div class="proc-info">
+            <span class="ctx">Projet Bachelor · IFC</span>
+            <div class="proc-title">Installation d'un poste Kali Linux</div>
+            <div class="proc-desc">VM Kali Linux avec les bureaux Xfce et KDE Plasma, utilisée comme poste d'administration et d'audit de sécurité (nmap, Wireshark…).</div>
           </div>
         </a>
 
@@ -667,6 +731,22 @@
             <span class="ctx">Projet scolaire</span>
             <div class="proc-title">Installation de GLPI et annuaire LDAPS</div>
             <div class="proc-desc">GLPI sous Ubuntu relié à l'Active Directory par une connexion LDAPS chiffrée par certificat.</div>
+          </div>
+        </a>
+
+        <a class="proc-card" data-level="bachelor" href="Dossiers/Procedure%20Proxmox%20Datacenter%20Manager.pdf" target="_blank" rel="noopener noreferrer">
+          <div class="proc-img">
+            <img src="Images/proxmox%20datacenter%20manager%20proc%C3%A9dure.png" alt="Proxmox Datacenter Manager" style="object-fit:contain; background:#1b1b1b; padding:1.6rem 0.4rem 0.3rem; box-sizing:border-box;" />
+            <span class="lvl lvl-bach">Bachelor</span>
+            <div class="proc-img-overlay">
+              <svg width="16" height="16" viewBox="0 0 12 12" fill="none"><path d="M2 10L10 2M10 2H4M10 2v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Ouvrir le PDF
+            </div>
+          </div>
+          <div class="proc-info">
+            <span class="ctx">Projet Bachelor · IFC</span>
+            <div class="proc-title">Supervision avec Proxmox Datacenter Manager</div>
+            <div class="proc-desc">Console centrale qui supervise le cluster Proxmox VE et le serveur de sauvegarde dans un seul tableau de bord, par jetons d'API.</div>
           </div>
         </a>
 
